@@ -617,6 +617,13 @@
     <option value="retorno">Retornos vencidos/hoje</option>
     <option value="nao_contatado">Não contatados</option>
   </select>
+  <select id="filtroRegiao" aria-label="Filtrar por região">
+    <option value="">Todas as regiões</option>
+    <option value="galleria">Galleria / Cerejeiras</option>
+    <option value="campo grande">Campo Grande / Dunlop</option>
+    <option value="bonfim">Bonfim / Centro</option>
+    <option value="matao">Matão</option>
+  </select>
 
   <div class="filtros-endereco">
     <input type="text" id="filtroCidade" aria-label="Filtrar cidade" placeholder="🏙 Filtrar cidade">
@@ -1172,7 +1179,7 @@ function filtrarComDebounce(){
 ["filtroBusca","filtroCidade","filtroBairro","filtroRua","filtroEmpresa"].forEach(id=>{
   document.getElementById(id).addEventListener("input", filtrarComDebounce);
 });
-["filtroLead","filtroTipo"].forEach(id=>{
+["filtroLead","filtroTipo","filtroRegiao"].forEach(id=>{
   document.getElementById(id).addEventListener("change", ()=>{ limiteRender=30; renderizarContatos(); });
 });
 function mostrarMais(){ limiteRender+=30; renderizarContatos(); }
@@ -1536,6 +1543,8 @@ function contatosFiltrados(){
   const bairro=normalizarTexto(document.getElementById("filtroBairro").value);
   const rua=normalizarTexto(document.getElementById("filtroRua").value);
   const empresa=normalizarTexto(document.getElementById("filtroEmpresa").value);
+  const regiao=document.getElementById("filtroRegiao")?.value||"";
+  const MAPA_REGIAO={"city galleria":"galleria","portal dos buritis":"galleria","portal dos jatobas":"galleria","colina do sol":"campo grande","cores da ilha":"campo grande","cores do campo":"campo grande","cores do poente":"campo grande","vem viver ares":"campo grande","residencial bonfim":"bonfim","canto da mata":"matao"};
 
   return contatos.filter(c=>{
     if(lead && c.lead!==lead) return false;
@@ -1543,6 +1552,7 @@ function contatosFiltrados(){
     if(bairro && !normalizarTexto(c.bairro).includes(bairro)) return false;
     if(rua && !normalizarTexto(c.logradouro).includes(rua)) return false;
     if(empresa && !normalizarTexto(c.empresa).includes(empresa)) return false;
+    if(regiao){ const emp=normalizarTexto(c.empreendimento||""); const r=Object.keys(MAPA_REGIAO).find(k=>emp.includes(k)); const regLead=r?MAPA_REGIAO[r]:normalizarTexto(c.regiao||c.bairro||""); if(!regLead.includes(regiao)) return false; }
     if(tipo==="telefone" && !telefoneLimpo(c.numero)) return false;
     if(tipo==="email" && !emailValido(c.email)) return false;
     if(tipo==="retorno" && !retornoPendente(c)) return false;
