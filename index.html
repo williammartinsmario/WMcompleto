@@ -2021,14 +2021,19 @@ const SB_URL="https://wqvzwqweslaxaynhtmfg.supabase.co";
 const SB_KEY="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Indxdnp3cXdlc2xheGF5bmh0bWZnIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc1NDI1MjYsImV4cCI6MjExMzExODUyNn0.4dtg3DHJJttCCiyHhCdc2a0twiEa855ZTIGJZFJB-j0";
 const sb=window.supabase.createClient(SB_URL,SB_KEY);
 let sbUser=null, sbTimer=null;
-function sbLinha(c,fila){return{id:String(c.id),nome:c.nome||"",numero:c.numero||"",email:c.email||"",cidade:c.cidade||"",bairro:c.bairro||"",origem:c.origem||"",empreendimento:c.empreendimento||"",renda:c.renda||"",fgts:c.fgts||"",entrada:c.entrada||"",status:c.status||"",observacoes:c.observacoes||"",fila,atualizado_em:new Date().toISOString(),dados:c};}
+function sbId(c){ if(c.id) return String(c.id);
+  const base=[c.numero,c.email,c.nome,c.cidade,c.origem].map(v=>String(v||"").trim().toLowerCase()).join("|");
+  let h=0; for(let i=0;i<base.length;i++) h=((h<<5)-h+base.charCodeAt(i))|0;
+  return "sem-id-"+(h>>>0).toString(36); }
+function sbLinha(c,fila){return{id:sbId(c),nome:c.nome||"",numero:c.numero||"",email:c.email||"",cidade:c.cidade||"",bairro:c.bairro||"",origem:c.origem||"",empreendimento:c.empreendimento||"",renda:c.renda||"",fgts:c.fgts||"",entrada:c.entrada||"",status:c.status||"",observacoes:c.observacoes||"",fila,atualizado_em:new Date().toISOString(),dados:c};}
 async function sbEnviar(){ if(!sbUser) return false;
   const _vistos=new Set(); const linhas=[...contatos.map(c=>sbLinha(c,true)),...contatosFeitos.map(c=>sbLinha(c,false))].filter(l=>{if(_vistos.has(l.id))return false;_vistos.add(l.id);return true;});
   for(let i=0;i<linhas.length;i+=200){ const {error}=await sb.from("leads").upsert(linhas.slice(i,i+200)); if(error){toast("Erro ao subir pro banco: "+error.message);return false;} }
   return true;
 }
 async function sbBaixar(){ const {data,error}=await sb.from("leads").select("*"); if(error||!data||!data.length) return false;
-  contatos=data.filter(r=>r.fila).map(r=>normalizarContato(r.dados||r));
+  if(data.length<contatos.length+contatosFeitos.length) return false;
+  contatos=data.filter(r=>r.fila).map(r=>normalizarContato(r.dados||r)).sort((a,b)=>(b.novo?1:0)-(a.novo?1:0));
   contatosFeitos=data.filter(r=>!r.fila).map(r=>r.dados||r);
   localStorage.setItem(STORAGE_CONTATOS,JSON.stringify(contatos));
   localStorage.setItem(STORAGE_HIST,JSON.stringify(contatosFeitos));
