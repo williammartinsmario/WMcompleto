@@ -546,6 +546,35 @@
     .chip{background:#e8f0f8;color:#0b2a4a;font-weight:600}
     input,select,textarea{border:1.5px solid #c4d3e2;border-radius:11px}
     input:focus,select:focus,textarea:focus{outline:2px solid #0e9f6e;border-color:#0e9f6e}
+
+    /* V10 — página profissional */
+    *{box-sizing:border-box}
+    body{font-family:'Segoe UI',system-ui,-apple-system,sans-serif;background:#f2f5f9;color:#142433;margin:0}
+    header{background:linear-gradient(120deg,#071d33,#0e4d92);padding:26px 28px;display:flex;justify-content:space-between;align-items:center;gap:18px;flex-wrap:wrap;border-radius:0}
+    header h1{font-size:34px;margin:0;font-weight:800;letter-spacing:-.02em}
+    header small{font-size:15px;color:#a9c6e2}
+    .header-actions{display:flex;gap:9px;flex-wrap:wrap;align-items:center}
+    .header-actions button{background:rgba(255,255,255,.12);color:#fff;border:1px solid rgba(255,255,255,.28);backdrop-filter:blur(4px)}
+    .header-actions .btn-reset{background:transparent;color:#ffb4ab;border-color:rgba(255,180,171,.4)}
+    .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px;padding:20px 28px 4px;max-width:1280px;margin:auto}
+    .stat{padding:18px;border-top:4px solid #0e4d92}
+    .stat strong{font-size:32px;color:#0b2a4a}
+    .stat small{text-transform:uppercase;letter-spacing:.06em;font-weight:700;color:#6b7f92}
+    #lista-contatos{max-width:1280px;margin:auto;padding:16px 28px 90px;display:grid;gap:16px}
+    .contato-card{padding:22px}
+    .nome{font-size:25px;color:#0b2a4a}
+    .numero{color:#0e4d92;font-weight:700}
+    .dados-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin:14px 0}
+    .dado{background:#f6f9fc;border:1px solid #e3ecf4;border-radius:12px;padding:11px 13px}
+    .btn-ligar{background:#0e4d92;color:#fff}
+    .btn-whats{background:#16a34a;color:#fff}
+    .btn-email{background:#e8f0f8;color:#0b2a4a}
+    .btn-salvar,.btn-primary{background:#0e9f6e;color:#fff}
+    .btn-pular{background:#eef2f6;color:#42566b}
+    .btn-mapa{background:#fff4e0;color:#8a5a00}
+    .painel-handle{background:#0b2a4a;color:#fff;border-radius:12px;padding:15px;text-align:center;font-weight:700;cursor:pointer;max-width:1224px;margin:14px auto}
+    footer{padding:16px;font-size:14px}
+    @media(max-width:700px){header{padding:20px}header h1{font-size:29px}.stats,#lista-contatos{padding-left:14px;padding-right:14px}.contato-card{padding:17px}}
 </style>
 </head>
 <body>
@@ -555,7 +584,7 @@
     <img src="logo.png" alt="WM Logo" onerror="this.style.display='none'">
     <div>
       <h1>WM Leads</h1>
-      <small style="color:#6a7680"><strong>ATUALIZADO 17/12/2026</strong> • Colagem inteligente + COHAB + Excel + Ligações + WhatsApp + E-mail</small>
+      <small>Gestão de leads • MRV Campinas</small>
     </div>
   </div>
   <div class="header-actions">
