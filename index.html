@@ -2013,5 +2013,43 @@ atualizarUltimoBackup();
 atualizarBotaoDesfazer();
 atualizarTudo();
 </script>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+// WM Leads — banco privado com login (Supabase)
+const SB_URL="https://wqvzwqweslaxaynhtmfg.supabase.co";
+const SB_KEY="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Indxdnp3cXdlc2xheGF5bmh0bWZnIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc1NDI1MjYsImV4cCI6MjExMzExODUyNn0.4dtg3DHJJttCCiyHhCdc2a0twiEa855ZTIGJZFJB-j0";
+const sb=window.supabase.createClient(SB_URL,SB_KEY);
+let sbUser=null, sbTimer=null;
+function sbLinha(c,fila){return{id:String(c.id),nome:c.nome||"",numero:c.numero||"",email:c.email||"",cidade:c.cidade||"",bairro:c.bairro||"",origem:c.origem||"",empreendimento:c.empreendimento||"",renda:c.renda||"",fgts:c.fgts||"",entrada:c.entrada||"",status:c.status||"",observacoes:c.observacoes||"",fila,atualizado_em:new Date().toISOString(),dados:c};}
+async function sbEnviar(){ if(!sbUser) return;
+  const linhas=[...contatos.map(c=>sbLinha(c,true)),...contatosFeitos.map(c=>sbLinha(c,false))];
+  for(let i=0;i<linhas.length;i+=200){ const {error}=await sb.from("leads").upsert(linhas.slice(i,i+200)); if(error){console.warn(error);return;} }
+}
+async function sbBaixar(){ const {data,error}=await sb.from("leads").select("*"); if(error||!data||!data.length) return false;
+  contatos=data.filter(r=>r.fila).map(r=>normalizarContato(r.dados||r));
+  contatosFeitos=data.filter(r=>!r.fila).map(r=>r.dados||r);
+  localStorage.setItem(STORAGE_CONTATOS,JSON.stringify(contatos));
+  localStorage.setItem(STORAGE_HIST,JSON.stringify(contatosFeitos));
+  atualizarTudo(); return true;
+}
+const _salvarOriginal=salvarTudo;
+salvarTudo=function(){ _salvarOriginal(); clearTimeout(sbTimer); sbTimer=setTimeout(sbEnviar,1500); };
+function sbBotao(){ const b=document.createElement("button"); b.className="btn-acoes"; b.id="btnBanco";
+  b.textContent=sbUser?"☁️ Banco conectado":"🔐 Entrar no banco";
+  b.onclick=async()=>{ if(sbUser){ if(confirm("Sair do banco?")){ await sb.auth.signOut(); location.reload(); } return; }
+    const email=prompt("E-mail do banco WM Leads:"); if(!email) return;
+    const senha=prompt("Senha:"); if(!senha) return;
+    let {error}=await sb.auth.signInWithPassword({email,password:senha});
+    if(error){ const r=await sb.auth.signUp({email,password:senha}); error=r.error;
+      if(!error) alert("Conta criada. Se pedir confirmação, confirme no e-mail e entre de novo."); }
+    if(error) alert("Não entrou: "+error.message); else location.reload();
+  };
+  document.querySelector(".header-actions")?.prepend(b);
+}
+sb.auth.getSession().then(async({data})=>{ sbUser=data.session?.user||null; sbBotao();
+  if(sbUser){ const baixou=await sbBaixar(); if(!baixou) await sbEnviar(); toast("Banco conectado e sincronizado."); }
+});
+</script>
 </body>
 </html>
