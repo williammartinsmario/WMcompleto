@@ -1,4 +1,6 @@
-// Service Worker neutro para desativar cache antigo do GitHub Pages
+// Service Worker WM Discador Pro V8 — limpa caches antigos e busca a versão mais nova
+const CACHE_VERSION = "wm-v8-20261217";
+
 self.addEventListener('install', event => {
   self.skipWaiting();
 });
@@ -6,11 +8,11 @@ self.addEventListener('install', event => {
 self.addEventListener('activate', event => {
   event.waitUntil((async () => {
     const keys = await caches.keys();
-    await Promise.all(keys.map(key => caches.delete(key)));
+    await Promise.all(keys.filter(k => k !== CACHE_VERSION).map(key => caches.delete(key)));
     await self.clients.claim();
   })());
 });
 
 self.addEventListener('fetch', event => {
-  // Não intercepta nada. Deixa o navegador buscar a versão mais nova.
+  // Não intercepta nada. Deixa o navegador buscar a versão mais nova (V8).
 });

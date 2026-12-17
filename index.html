@@ -6,7 +6,7 @@
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
   <meta http-equiv="Pragma" content="no-cache">
   <meta http-equiv="Expires" content="0">
-  <title>WM Discador Pro V7.1 Inteligente</title>
+  <title>WM Discador Pro V8 Inteligente</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -478,6 +478,59 @@
       }
     }
 
+
+    /* ===== V8: clareza, segurança e uso rápido ===== */
+    :focus-visible{outline:3px solid #ff9800;outline-offset:2px}
+    button{min-height:36px}
+    .header-actions{align-items:center}
+    .btn-reset{background:#fff;color:#b02a37;border:1.5px solid #dc3545;margin-left:18px}
+    .btn-reset:hover{background:#fdecec}
+    .ultimo-backup{font-size:10px;color:#60707d;width:100%;text-align:right}
+    .ultimo-backup.alerta{color:#b02a37;font-weight:700}
+    details.novidades summary{cursor:pointer;font-weight:700;color:var(--azul);font-size:11px;list-style:none}
+    details.novidades summary::-webkit-details-marker{display:none}
+    details.novidades .feature-grid{margin-top:7px}
+    .import-resumo{display:none;width:100%;background:#eef6ff;border:1px solid #b9d2ec;border-radius:8px;padding:9px 11px;font-size:11px;color:#24445e}
+    .import-resumo.show{display:block}
+    .import-resumo.erro{background:#fff4e5;border-color:#f4dfad;color:#594b2c}
+    .import-resumo button{float:right;min-height:24px;padding:2px 8px}
+    .lista-info{margin:8px 18px;display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;font-size:11px;color:#52616c}
+    .campo-form{display:flex;flex-direction:column;gap:3px;font-size:10px;font-weight:700;color:#42515d}
+    .campo-form select,.campo-form textarea,.campo-form input{width:100%}
+    .formulario{align-items:end}
+    .lead-quente{color:#b02a37!important}.lead-frio{color:#0b5ed7!important}.lead-aguardando{color:#9a6a00!important}
+    .posicao-fila{font-weight:700;color:var(--azul)}
+    .atalhos-lista{display:grid;grid-template-columns:auto 1fr;gap:7px 14px;font-size:12px}
+    .atalhos-lista kbd{background:#eef1f4;border:1px solid #cfd6dd;border-bottom-width:2px;border-radius:5px;padding:2px 7px;font-family:inherit;font-weight:700;text-align:center}
+    @media(max-width:700px){
+      button{min-height:42px}
+      .header-actions{justify-content:flex-start}
+      .btn-reset{margin-left:0}
+      .ultimo-backup{text-align:left}
+      .lista-info{margin:8px}
+      #pasteInput{width:100%!important}
+    }
+
+
+    /* V8.1 — fontes maiores e tela simples (pedido William 17/12/2026) */
+    body{font-size:17px;line-height:1.45}
+    header h1{font-size:26px}
+    button{font-size:16px;padding:13px 18px;min-height:50px;border-radius:11px}
+    input,select,textarea{font-size:16px;padding:12px 13px}
+    .nome{font-size:23px}
+    .numero,.email-line{font-size:18px}
+    .chip{font-size:13px;padding:6px 11px}
+    .endereco{font-size:15px}
+    .dado{font-size:14px}
+    .dado strong{font-size:15px}
+    .card-label{font-size:11px}
+    .stat small{font-size:13px}
+    .stat strong{font-size:26px}
+    th,td{font-size:14px;padding:11px}
+    .novidades{display:none}
+    .card{padding:18px}
+    footer{font-size:14px}
+    @media(max-width:700px){body{font-size:17px}.nome{font-size:22px}button{width:100%;min-height:54px;font-size:17px}}
 </style>
 </head>
 <body>
@@ -486,28 +539,34 @@
   <div class="logo-box">
     <img src="logo.png" alt="WM Logo" onerror="this.style.display='none'">
     <div>
-      <h1>WM Discador Pro V7.2 Inteligente</h1>
-      <small style="color:#6a7680"><strong>ATUALIZADO 11/09/2026</strong> • Colagem inteligente + COHAB + Excel + Ligações + WhatsApp + E-mail</small>
+      <h1>WM Discador Pro V8 Inteligente</h1>
+      <small style="color:#6a7680"><strong>ATUALIZADO 17/12/2026</strong> • Colagem inteligente + COHAB + Excel + Ligações + WhatsApp + E-mail</small>
     </div>
   </div>
   <div class="header-actions">
-    <button class="btn-backup" onclick="exportarCSV()">💾 Backup</button>
+    <button class="btn-backup" onclick="exportarBackup()">💾 Exportar backup</button>
+    <button class="btn-acoes" onclick="document.getElementById('backupInput').click()">📥 Restaurar backup</button>
+    <input type="file" id="backupInput" accept=".json,application/json" hidden>
+    <button class="btn-acoes" onclick="exportarCSV()">📄 CSV histórico</button>
+    <button class="btn-acoes" id="btnDesfazer" onclick="desfazer()" disabled>↩️ Desfazer</button>
+    <button class="btn-acoes" onclick="abrirAjuda()" aria-label="Ajuda e atalhos de teclado">? Atalhos</button>
     <button class="btn-reset" onclick="resetGeral()">🔄 Reset Geral</button>
+    <small class="ultimo-backup" id="ultimoBackup"></small>
   </div>
 </header>
 <div id="top-bar">
-  <input type="file" id="fileInput" accept=".csv,.txt,.xlsx,.xls">
-  <textarea id="pasteInput" placeholder="📋 Cole o bloco completo do lead, lista com TAB, ou Nome/Telefone/E-mail..." rows="3" style="width:390px"></textarea>
+  <input type="file" id="fileInput" aria-label="Importar arquivo Excel, CSV ou TXT" accept=".csv,.txt,.xlsx,.xls">
+  <textarea id="pasteInput" aria-label="Colar lead ou lista" placeholder="📋 Cole o bloco completo do lead, lista com TAB, ou Nome/Telefone/E-mail..." rows="3" style="width:390px"></textarea>
   <button class="btn-acoes" onclick="importarColado()">🧠 Importar inteligente</button>
 
-  <input class="search" type="text" id="filtroBusca" placeholder="🔎 Buscar nome, telefone, email, cidade, bairro, rua, empresa">
-  <select id="filtroLead">
+  <input class="search" type="text" id="filtroBusca" aria-label="Buscar lead" placeholder="🔎 Buscar nome, telefone, email, cidade, bairro, rua, empresa">
+  <select id="filtroLead" aria-label="Filtrar por temperatura">
     <option value="">Todos os leads</option>
     <option value="Quente">🔥 Quente</option>
     <option value="Frio">❄️ Frio</option>
     <option value="Aguardando">⏳ Aguardando</option>
   </select>
-  <select id="filtroTipo">
+  <select id="filtroTipo" aria-label="Filtrar por tipo de contato">
     <option value="">Todos os contatos</option>
     <option value="telefone">Com telefone</option>
     <option value="email">Com email</option>
@@ -516,17 +575,19 @@
   </select>
 
   <div class="filtros-endereco">
-    <input type="text" id="filtroCidade" placeholder="🏙 Filtrar cidade">
-    <input type="text" id="filtroBairro" placeholder="📍 Filtrar bairro">
-    <input type="text" id="filtroRua" placeholder="🏠 Filtrar Rua / Avenida">
-    <input type="text" id="filtroEmpresa" placeholder="🏢 Filtrar empresa">
+    <input type="text" id="filtroCidade" aria-label="Filtrar cidade" placeholder="🏙 Filtrar cidade">
+    <input type="text" id="filtroBairro" aria-label="Filtrar bairro" placeholder="📍 Filtrar bairro">
+    <input type="text" id="filtroRua" aria-label="Filtrar rua ou avenida" placeholder="🏠 Filtrar Rua / Avenida">
+    <input type="text" id="filtroEmpresa" aria-label="Filtrar empresa" placeholder="🏢 Filtrar empresa">
   </div>
 
   <button class="btn-acoes" onclick="limparFiltros()">🧹 Limpar filtros</button>
+  <button class="btn-acoes" onclick="mesclarDuplicadosExistentes(true)">👥 Mesclar duplicados</button>
+  <div id="importResumo" class="import-resumo" role="status" aria-live="polite"></div>
 </div>
 
-<div class="novidades">
-  <h3>✨ Recursos ativos nesta versão</h3>
+<details class="novidades">
+  <summary>✨ Recursos ativos nesta versão (clique para ver)</summary>
   <div class="feature-grid">
     <span class="feature-badge">🧠 Colagem inteligente</span>
       <span class="feature-badge">📊 Excel XLSX/XLS</span>
@@ -546,7 +607,7 @@
     <span class="feature-badge">💾 Salvar + Próximo</span>
     <span class="feature-badge">🚫 Sem meta diária</span>
   </div>
-</div>
+</details>
 
 <section class="stats">
   <div class="stat"><small>Na fila</small><strong id="statFila">0</strong></div>
@@ -559,7 +620,7 @@
 <div class="modo-box">
   <div class="modo-info">
     <strong>⚡ Painel de Comandos</strong>
-    <small id="modoStatus">Clique em Iniciar fila. O painel superior abre e fecha com 1 clique.</small>
+    <small id="modoStatus">Clique em Iniciar fila para trabalhar um lead por vez.</small><small class="posicao-fila" id="posicaoFila"></small>
   </div>
   <div style="display:flex;gap:8px;flex-wrap:wrap">
     <button id="btnIniciar" class="btn-primary" onclick="iniciarModoOperador()">▶ Iniciar fila</button>
@@ -567,9 +628,10 @@
     <button class="btn-pular" onclick="pularAtual()">⏭ Pular atual</button>
   </div>
 </div>
-  <div class="painel-handle" id="painelHandle" role="button" tabindex="0" aria-expanded="false">⚙ PAINEL • CLIQUE PARA ABRIR</div>
+  <div class="painel-handle" id="painelHandle" role="button" tabindex="0" aria-expanded="false">⚙ MOSTRAR/OCULTAR IMPORTAÇÃO E FILTROS</div>
 </div>
 
+<div class="lista-info" id="listaInfo"></div>
 <div id="lista-contatos"></div>
 
 <h2 class="section">📜 Histórico de Ligações e Contatos</h2>
@@ -597,19 +659,109 @@
   </div>
 </div>
 
-<div id="toast" class="toast"></div>
-<footer>© 2026 WM Assessoria • Discador Pro V7.1 Inteligente • Sem API/VoIP</footer>
+<div id="ajudaModal" class="modal-bg" role="dialog" aria-modal="true" aria-labelledby="ajudaTitulo">
+  <div class="modal">
+    <h3 id="ajudaTitulo">⌨️ Atalhos de teclado</h3>
+    <p>Funcionam fora dos campos de texto. Dentro de observação/busca, nada dispara sozinho.</p>
+    <div class="atalhos-lista">
+      <kbd>L</kbd><span>Ligar para o lead atual</span>
+      <kbd>W</kbd><span>Abrir WhatsApp do lead atual</span>
+      <kbd>E</kbd><span>Abrir e-mail do lead atual</span>
+      <kbd>S</kbd><span>Salvar + Próximo (precisa escolher o resultado)</span>
+      <kbd>N</kbd><span>Pular atual</span>
+      <kbd>/</kbd><span>Ir para a busca</span>
+      <kbd>?</kbd><span>Abrir esta ajuda</span>
+      <kbd>Ctrl+Z</kbd><span>Desfazer última ação</span>
+      <kbd>Esc</kbd><span>Sair do modo fila / fechar ajuda</span>
+    </div>
+    <div class="modal-actions"><button class="btn-primary" onclick="fecharAjuda()">Fechar</button></div>
+  </div>
+</div>
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+<footer>© 2026 WM Assessoria • Discador Pro V8 Inteligente • Sem API/VoIP</footer>
 
 <script>
 const STORAGE_CONTATOS = "wm_contatos_v2";
 const STORAGE_HIST = "wm_historico_v2";
 const STORAGE_CONFIG = "wm_config_v2";
 
-let contatos = JSON.parse(localStorage.getItem(STORAGE_CONTATOS) || "[]");
-let contatosFeitos = JSON.parse(localStorage.getItem(STORAGE_HIST) || "[]");
+function lerStorageArray(chave){
+  try{
+    const bruto=localStorage.getItem(chave);
+    if(!bruto) return [];
+    const valor=JSON.parse(bruto);
+    if(Array.isArray(valor)) return valor;
+    throw new Error("formato inesperado");
+  }catch(e){
+    try{
+      const bruto=localStorage.getItem(chave);
+      if(bruto) localStorage.setItem(chave+"_corrompido_"+Date.now(), bruto);
+    }catch(_){}
+    console.warn("Dado salvo corrompido em",chave,"— cópia preservada e tela liberada.",e);
+    return [];
+  }
+}
+function lerConfig(){
+  try{
+    const valor=JSON.parse(localStorage.getItem(STORAGE_CONFIG) || "{}");
+    return (valor && typeof valor==="object" && !Array.isArray(valor)) ? valor : {};
+  }catch(e){ return {}; }
+}
+let configWM = lerConfig();
+function salvarConfig(){
+  try{ localStorage.setItem(STORAGE_CONFIG, JSON.stringify(configWM)); }catch(e){}
+  atualizarUltimoBackup();
+}
+function atualizarUltimoBackup(){
+  const el=document.getElementById("ultimoBackup");
+  if(!el) return;
+  const quando=configWM.ultimoBackup ? new Date(configWM.ultimoBackup) : null;
+  if(!quando || isNaN(quando)){
+    el.textContent="⚠️ Nenhum backup exportado ainda — exporte para não perder a base.";
+    el.classList.add("alerta"); return;
+  }
+  const dias=Math.floor((Date.now()-quando.getTime())/86400000);
+  el.textContent=`Último backup: ${quando.toLocaleString("pt-BR")}${dias>=7?" — já faz "+dias+" dias, exporte de novo.":""}`;
+  el.classList.toggle("alerta", dias>=7);
+}
+
+let contatos = lerStorageArray(STORAGE_CONTATOS);
+let contatosFeitos = lerStorageArray(STORAGE_HIST);
 let modoOperador = false;
 let contatoAtivoId = null;
 let planilhaPendente = null;
+let limiteRender = 30;
+const pilhaDesfazer = [];
+function registrarDesfazer(rotulo){
+  pilhaDesfazer.push({
+    rotulo,
+    contatos:JSON.stringify(contatos),
+    contatosFeitos:JSON.stringify(contatosFeitos),
+    contatoAtivoId, modoOperador
+  });
+  if(pilhaDesfazer.length>20) pilhaDesfazer.shift();
+  atualizarBotaoDesfazer();
+}
+function atualizarBotaoDesfazer(){
+  const b=document.getElementById("btnDesfazer");
+  if(!b) return;
+  const ultimo=pilhaDesfazer[pilhaDesfazer.length-1];
+  b.disabled=!ultimo;
+  b.textContent=ultimo ? `↩️ Desfazer (${ultimo.rotulo})` : "↩️ Desfazer";
+}
+function desfazer(){
+  const estado=pilhaDesfazer.pop();
+  if(!estado){ toast("Nada para desfazer."); return; }
+  contatos=JSON.parse(estado.contatos);
+  contatosFeitos=JSON.parse(estado.contatosFeitos);
+  contatoAtivoId=estado.contatoAtivoId;
+  modoOperador=estado.modoOperador;
+  document.body.classList.toggle("operador-ativo", modoOperador);
+  document.getElementById("btnIniciar").disabled=modoOperador;
+  document.getElementById("btnPausar").disabled=!modoOperador;
+  salvarTudo(); atualizarTudo(); atualizarBotaoDesfazer();
+  toast(`Desfeito: ${estado.rotulo}.`);
+}
 
 const CAMPOS = [
   ["nome","Nome"],["numero","Telefone/Celular"],["telefoneAlternativo","Telefone alternativo"],["email","E-mail"],
@@ -664,6 +816,25 @@ function telefoneBR(v){
 }
 function emailValido(v){
   return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(v || "").trim());
+}
+function telefoneValidoBR(v){
+  let n=telefoneLimpo(v);
+  if(n.startsWith("55") && n.length>11) n=n.slice(2);
+  if(n.length!==10 && n.length!==11) return false;
+  const ddd=Number(n.slice(0,2));
+  if(ddd<11 || ddd>99) return false;
+  if(n.length===11) return n.charAt(2)==="9";
+  return ["2","3","4","5"].includes(n.charAt(2));
+}
+function formatarTelefone(v){
+  let n=telefoneLimpo(v);
+  if(n.startsWith("55") && n.length>11) n=n.slice(2);
+  if(n.length===11) return `(${n.slice(0,2)}) ${n.slice(2,7)}-${n.slice(7)}`;
+  if(n.length===10) return `(${n.slice(0,2)}) ${n.slice(2,6)}-${n.slice(6)}`;
+  return String(v||"");
+}
+function formatarAlternativos(v){
+  return extrairTelefones(v).map(formatarTelefone).join(" / ");
 }
 
 function contatoBase(){
@@ -853,6 +1024,14 @@ function normalizarContato(c){
     if(nums) x.telefoneAlternativo=[x.telefoneAlternativo,nums].filter(Boolean).join(" / ");
   }
   if(/^\s*estado\s*civil\s*:/i.test(x.bairro||"")) x.bairro="";
+  // Correção V8: estado civil importado na coluna errada (UF/cidade/bairro/origem/rua)
+  ["uf","cidade","bairro","origem","logradouro"].forEach(k=>{
+    const v=String(x[k]||"").trim();
+    if(v && pareceEstadoCivil(v) && !/^(SP|RJ|MG|PR|SC|RS|BA|GO|DF|ES)$/i.test(v)){
+      if(!x.estadoCivil) x.estadoCivil=v;
+      x[k]="";
+    }
+  });
 
   if(normalizarTexto(x.cidade)==="cohab"){
     if(!x.origem) x.origem="COHAB";
@@ -939,13 +1118,20 @@ contatos=contatos.map(normalizarContato);
 salvarTudo();
 
 document.getElementById("fileInput").addEventListener("change", importarArquivo);
-document.getElementById("filtroBusca").addEventListener("input", renderizarContatos);
-document.getElementById("filtroLead").addEventListener("change", renderizarContatos);
-document.getElementById("filtroTipo").addEventListener("change", renderizarContatos);
-document.getElementById("filtroCidade").addEventListener("input", renderizarContatos);
-document.getElementById("filtroBairro").addEventListener("input", renderizarContatos);
-document.getElementById("filtroRua").addEventListener("input", renderizarContatos);
-document.getElementById("filtroEmpresa").addEventListener("input", renderizarContatos);
+document.getElementById("backupInput").addEventListener("change", restaurarBackup);
+let _timerBusca=null;
+function filtrarComDebounce(){
+  limiteRender=30;
+  clearTimeout(_timerBusca);
+  _timerBusca=setTimeout(renderizarContatos,250);
+}
+["filtroBusca","filtroCidade","filtroBairro","filtroRua","filtroEmpresa"].forEach(id=>{
+  document.getElementById(id).addEventListener("input", filtrarComDebounce);
+});
+["filtroLead","filtroTipo"].forEach(id=>{
+  document.getElementById(id).addEventListener("change", ()=>{ limiteRender=30; renderizarContatos(); });
+});
+function mostrarMais(){ limiteRender+=30; renderizarContatos(); }
 
 async function importarArquivo(e){
   const f=e.target.files[0];
@@ -997,11 +1183,18 @@ function importarTextoEstruturado(txt){
 }
 
 function campoDetectado(header){
-  const h=normalizarTexto(header);
+  const h=normalizarTexto(header).replace(/[_-]+/g," ").replace(/\s+/g," ").trim();
+  if(!h) return "";
+  let melhor="", melhorTam=0;
   for(const [campo,aliases] of Object.entries(ALIASES)){
-    if(aliases.some(a => h===normalizarTexto(a) || h.includes(normalizarTexto(a)))) return campo;
+    for(const alias of aliases){
+      const a=normalizarTexto(alias);
+      if(h===a) return campo;
+      const fronteira=new RegExp("(^|\\s)"+a.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+"(\\s|$)");
+      if(fronteira.test(h) && a.length>melhorTam){ melhor=campo; melhorTam=a.length; }
+    }
   }
-  return "";
+  return melhor;
 }
 function abrirMapeamento(rows){
   planilhaPendente=rows;
@@ -1035,22 +1228,27 @@ function confirmarMapeamento(){
     if(!confirm("Não foi identificada coluna de Nome ou Telefone. Importar mesmo assim?")) return;
   }
 
-  let novos=0, atualizados=0, ignorados=0;
+  registrarDesfazer("importação de planilha");
+  let novos=0, atualizados=0, ignorados=0; const motivos=[];
   for(const row of planilhaPendente){
     const c=contatoBase();
     for(const [col,campo] of Object.entries(mapping)){
       atribuirCampo(c,campo,String(row[col] ?? "").trim());
     }
     const pronto=normalizarContato(c);
-    if(!pronto.nome && !pronto.numero && !pronto.email){ ignorados++; continue; }
+    if(pronto.numero && !telefoneValidoBR(pronto.numero)){ ignorados++; motivos.push(`telefone inválido (${pronto.numero})${pronto.nome?" de "+pronto.nome:""}`); continue; }
+    if(!pronto.nome && !pronto.numero && !pronto.email){ ignorados++; motivos.push("linha vazia/sem identificação"); continue; }
     const resultado=mesclarContato(pronto);
     if(resultado==="novo") novos++; else atualizados++;
   }
+  if(novos+atualizados===0){ pilhaDesfazer.pop(); atualizarBotaoDesfazer(); }
+  limiteRender=30;
   salvarTudo();
   fecharMapeamento();
   renderizarContatos();
   atualizarTudo();
-  toast(`${novos} novos • ${atualizados} atualizados • ${ignorados} ignorados`);
+  mostrarResumoImportacao(novos,atualizados,ignorados,motivos);
+  toast(`${novos} novos • ${atualizados} mesclados • ${ignorados} ignorados`);
 }
 
 function pareceBlocoRotulado(texto){
@@ -1118,7 +1316,13 @@ function parseLinhaSemCabecalho(linha,sep){
     if(normalizarTexto(p)==="cohab" && !c.origem){ c.origem="COHAB"; return; }
     extras.push(p);
   });
-  if(extras.length) c.observacoes=extras.join(" | ");
+  if(extras.length===1 && c.nome && c.numero && /^[A-Za-zÀ-ÿ' ]{2,40}$/.test(extras[0]) && extras[0].trim().split(/\s+/).length<=4){
+    c.cidade=extras[0].trim();
+  }else if(extras.length===2 && c.nome && c.numero && extras.every(x=>/^[A-Za-zÀ-ÿ' ]{2,40}$/.test(x))){
+    c.bairro=extras[0].trim(); c.cidade=extras[1].trim();
+  }else if(extras.length){
+    c.observacoes=extras.join(" | ");
+  }
   interpretarUnidadeTexto(c,linha);
   return normalizarContato(c);
 }
@@ -1160,31 +1364,124 @@ function parseLinhaNomeTelefone(texto){
   return normalizarContato(c);
 }
 
+function parseLinhasSimples(linhas){
+  // Formato: nome / telefone / cidade em linhas separadas (um lead só)
+  const c=contatoBase(); const resto=[];
+  linhas.forEach(linha=>{
+    const email=limparEmailColado(linha);
+    if(emailValido(email) && !c.email){ c.email=email; return; }
+    const nums=extrairTelefones(linha);
+    const soTelefone=telefoneLimpo(linha).length>=10 && linha.replace(/[\d\s().+-]/g,"").trim()==="";
+    if(nums.length && soTelefone){
+      nums.forEach(n=>{ if(!c.numero) c.numero=n; else if(n!==c.numero) c.telefoneAlternativo=[c.telefoneAlternativo,n].filter(Boolean).join(" / "); });
+      return;
+    }
+    resto.push(linha.trim());
+  });
+  if(resto.length && !c.nome) c.nome=resto.shift();
+  if(resto.length===1 && !c.cidade) c.cidade=resto.shift();
+  else if(resto.length>=2){ if(!c.bairro) c.bairro=resto.shift(); if(!c.cidade) c.cidade=resto.shift(); }
+  if(resto.length) c.observacoes=resto.join(" | ");
+  return normalizarContato(c);
+}
+
+function mostrarResumoImportacao(novos,atualizados,ignorados,motivos){
+  const el=document.getElementById("importResumo");
+  const partes=[`<strong>Importação:</strong> ${novos} novo(s) • ${atualizados} mesclado(s)/atualizado(s) • ${ignorados} ignorado(s).`];
+  if(motivos && motivos.length){
+    partes.push("<br>Motivos dos ignorados: "+motivos.slice(0,6).map(escapeHTML).join("; ")+(motivos.length>6?` e mais ${motivos.length-6}.`:"."));
+  }
+  if(novos+atualizados===0) partes.push("<br>Nada foi gravado e o texto colado foi mantido para você corrigir.");
+  el.innerHTML=`<button type="button" onclick="document.getElementById('importResumo').classList.remove('show')" aria-label="Fechar resumo">✕</button>`+partes.join("");
+  el.classList.toggle("erro", novos+atualizados===0);
+  el.classList.add("show");
+}
+
 function importarColado(){
-  const texto=document.getElementById("pasteInput").value.trim();
+  const campo=document.getElementById("pasteInput");
+  const texto=campo.value.trim();
   if(!texto) return alert("Cole ao menos um contato.");
 
   let candidatos=[];
+  const linhas=texto.split(/\r?\n/).map(x=>x.trim()).filter(Boolean);
   if(pareceBlocoRotulado(texto)){
     candidatos=[parseBlocoRotulado(texto)];
-  }else if(texto.includes("\t") || texto.includes(";") || (texto.split(/\r?\n/).length>1 && texto.includes(","))){
-    candidatos=parseTabelaColada(texto);
+  }else if(texto.includes("\t") || texto.includes(";") || texto.includes(" / ") || (linhas.length>1 && texto.includes(","))){
+    const normalizado=texto.includes(" / ") && !texto.includes("\t") ? texto.split(/\s+\/\s+/).join("\t") : texto;
+    candidatos=parseTabelaColada(normalizado);
+  }else if(linhas.length>1){
+    // várias linhas: ou um lead em linhas simples, ou uma lista nome+telefone por linha
+    const porLinha=linhas.map(parseLinhaNomeTelefone);
+    const completos=porLinha.filter(c=>c.nome && telefoneValidoBR(c.numero)).length;
+    candidatos = completos>=2 ? porLinha : [parseLinhasSimples(linhas)];
   }else{
-    const linhas=texto.split(/\r?\n/).map(x=>x.trim()).filter(Boolean);
-    candidatos=linhas.map(parseLinhaNomeTelefone);
+    candidatos=[parseLinhaNomeTelefone(texto)];
   }
 
-  let novos=0,atualizados=0,ignorados=0;
+  registrarDesfazer("importação colada");
+  let novos=0,atualizados=0,ignorados=0; const motivos=[];
   candidatos.forEach(c=>{
     c=normalizarContato(c);
-    if(!c.nome && !c.numero && !c.email){ ignorados++; return; }
+    if(c.numero && !telefoneValidoBR(c.numero)){
+      ignorados++; motivos.push(`telefone inválido (${c.numero})${c.nome?" de "+c.nome:""}`); return;
+    }
+    if(!c.numero && !emailValido(c.email)){
+      ignorados++; motivos.push(c.nome?`"${c.nome}" sem telefone válido nem e-mail`:"linha sem nome, telefone ou e-mail reconhecível"); return;
+    }
     const r=mesclarContato(c);
     if(r==="novo") novos++; else atualizados++;
   });
 
-  document.getElementById("pasteInput").value="";
+  if(novos+atualizados===0){
+    pilhaDesfazer.pop(); atualizarBotaoDesfazer();
+    mostrarResumoImportacao(novos,atualizados,ignorados,motivos);
+    return; // mantém o texto colado e não mexe em nenhum filtro
+  }
+  campo.value="";
+  limiteRender=30;
   salvarTudo(); renderizarContatos(); atualizarTudo();
-  toast(`${novos} novos • ${atualizados} atualizados • ${ignorados} ignorados`);
+  mostrarResumoImportacao(novos,atualizados,ignorados,motivos);
+  toast(`${novos} novos • ${atualizados} mesclados • ${ignorados} ignorados`);
+}
+
+function mesclarDuplicadosExistentes(perguntar){
+  const grupos=new Map(); let removidos=0;
+  const chaveDe=c=>{
+    const fones=telefonesDoContato(c).filter(telefoneValidoBR);
+    if(fones.length) return "tel:"+fones[0];
+    if(emailValido(c.email)) return "email:"+normalizarTexto(c.email);
+    const nome=normalizarTexto(c.nome);
+    if(nome.length>=5 && (c.cidade||c.origem)) return "nome:"+nome+"|"+normalizarTexto(c.cidade||c.origem);
+    return "id:"+c.id;
+  };
+  // primeira passada por telefone/e-mail; segunda por nome+cidade/origem
+  const resultado=[];
+  const indice=new Map();
+  const fundir=(alvo,c)=>{
+    const campos=["nome","numero","email","estadoCivil","origem","empresa","cidade","bairro","logradouro","numeroEndereco","complemento","cep","uf","dataNascimento","renda","fgts","entrada","regiao","empreendimento","bloco","apartamento","planta","retorno"];
+    campos.forEach(k=>{ if(!alvo[k] && c[k]) alvo[k]=c[k]; });
+    if(c.observacoes && !(alvo.observacoes||"").includes(c.observacoes)) alvo.observacoes=[alvo.observacoes,c.observacoes].filter(Boolean).join(" | ");
+    const alt=[...new Set([...extrairTelefones(alvo.telefoneAlternativo),...extrairTelefones(c.telefoneAlternativo),...telefonesDoContato(c)].filter(n=>n!==telefoneLimpo(alvo.numero)))];
+    alvo.telefoneAlternativo=alt.join(" / ");
+    Object.assign(alvo,normalizarContato(alvo));
+  };
+  contatos.forEach(c=>{
+    const chaves=[];
+    telefonesDoContato(c).filter(telefoneValidoBR).forEach(n=>chaves.push("tel:"+n));
+    if(emailValido(c.email)) chaves.push("email:"+normalizarTexto(c.email));
+    const nome=normalizarTexto(c.nome);
+    if(nome.length>=5 && (c.cidade||c.origem)) chaves.push("nome:"+nome+"|"+normalizarTexto(c.cidade||c.origem));
+    const existente=chaves.map(k=>indice.get(k)).find(Boolean);
+    if(existente){ fundir(existente,c); removidos++; chaves.forEach(k=>indice.set(k,existente)); }
+    else{ resultado.push(c); chaves.forEach(k=>indice.set(k,c)); }
+  });
+  if(!removidos){ toast("Nenhum duplicado encontrado."); return 0; }
+  if(perguntar && !confirm(`Encontrei ${removidos} card(s) duplicado(s) da mesma pessoa. Mesclar em um lead só, juntando os telefones como alternativos? Dá para desfazer depois.`)) return 0;
+  registrarDesfazer("mesclar duplicados");
+  contatos=resultado;
+  salvarTudo(); atualizarTudo();
+  toast(`${removidos} duplicado(s) mesclado(s). Fila agora com ${contatos.length} lead(s).`);
+  return removidos;
 }
 
 function contatosFiltrados(){
@@ -1228,7 +1525,9 @@ function renderizarContatos(){
     filtrados=ativo ? [ativo] : [];
   }
 
+  const infoEl=document.getElementById("listaInfo");
   if(!filtrados.length){
+    if(infoEl) infoEl.innerHTML="";
     lista.innerHTML=`<div class="empty">
       <strong>Importe sua planilha para começar</strong>
       Agora o sistema reconhece blocos colados, listas, Excel e campos como Nome, Telefone, Alternativo, E-mail, Estado civil, Origem, Cidade e dados comerciais.
@@ -1243,12 +1542,20 @@ function renderizarContatos(){
     return;
   }
 
-  filtrados.forEach(c=>{
+  const totalFiltrados=filtrados.length;
+  const visiveis = modoOperador ? filtrados : filtrados.slice(0,limiteRender);
+  if(infoEl){
+    infoEl.innerHTML = modoOperador ? "" :
+      `<span>Mostrando <strong>${visiveis.length}</strong> de <strong>${totalFiltrados}</strong> lead(s)${totalFiltrados!==contatos.length?` (fila total: ${contatos.length})`:""}</span>`+
+      (visiveis.length<totalFiltrados?`<button class="btn-acoes" onclick="mostrarMais()">Mostrar mais 30</button>`:"");
+  }
+  visiveis.forEach(c=>{
     const card=document.createElement("div");
     card.className="contato-card"+(c.id===contatoAtivoId?" ativo":"");
     card.dataset.id=c.id;
 
     const endereco=enderecoCompleto(c);
+    const enderecoMapa=(c.logradouro || (c.bairro && c.cidade) || c.cep) ? endereco : "";
     const chips=[
       c.empresa ? `🏢 ${escapeHTML(c.empresa)}` : "",
       c.cidade ? `🏙 ${escapeHTML(c.cidade)}` : "",
@@ -1265,21 +1572,19 @@ function renderizarContatos(){
 
       <div class="contato-top">
         <span class="nome">${escapeHTML(c.nome || "Sem nome")}</span>
-        ${c.numero ? `<span class="numero">📞 ${escapeHTML(c.numero)}</span>` : ""}
+        ${c.numero ? `<span class="numero">📞 ${escapeHTML(formatarTelefone(c.numero))}</span>` : ""}
         ${c.email ? `<span class="email-line">✉️ ${escapeHTML(c.email)}</span>` : ""}
       </div>
 
       <div class="dados-grid">
-        <div class="dado"><span class="card-label">👤 Nome</span><strong>${escapeHTML(c.nome || "—")}</strong></div>
-        <div class="dado"><span class="card-label">📞 Telefone</span><strong>${escapeHTML(c.numero || "—")}</strong></div>
-        <div class="dado"><span class="card-label">☎️ Alternativo</span><strong>${escapeHTML(c.telefoneAlternativo || "—")}</strong></div>
-        <div class="dado"><span class="card-label">✉️ E-mail</span><strong>${escapeHTML(c.email || "—")}</strong></div>
-
-        <div class="dado"><span class="card-label">💍 Estado civil</span><strong>${escapeHTML(c.estadoCivil || "—")}</strong></div>
-        <div class="dado"><span class="card-label">🏷 Origem</span><strong>${escapeHTML(c.origem || "—")}</strong></div>
-        <div class="dado"><span class="card-label">🏙 Cidade</span><strong>${escapeHTML(c.cidade || "—")}</strong></div>
-        <div class="dado"><span class="card-label">📍 Bairro</span><strong>${escapeHTML(c.bairro || "—")}</strong></div>
-
+        ${c.nome ? `<div class="dado"><span class="card-label">👤 Nome</span><strong>${escapeHTML(c.nome)}</strong></div>` : ""}
+        ${c.numero ? `<div class="dado"><span class="card-label">📞 Telefone</span><strong>${escapeHTML(formatarTelefone(c.numero))}</strong></div>` : ""}
+        ${c.telefoneAlternativo ? `<div class="dado"><span class="card-label">☎️ Alternativo</span><strong>${escapeHTML(formatarAlternativos(c.telefoneAlternativo))}</strong></div>` : ""}
+        ${c.email ? `<div class="dado"><span class="card-label">✉️ E-mail</span><strong>${escapeHTML(c.email)}</strong></div>` : ""}
+        ${c.estadoCivil ? `<div class="dado"><span class="card-label">💍 Estado civil</span><strong>${escapeHTML(c.estadoCivil)}</strong></div>` : ""}
+        ${c.origem ? `<div class="dado"><span class="card-label">🏷 Origem</span><strong>${escapeHTML(c.origem)}</strong></div>` : ""}
+        ${c.cidade ? `<div class="dado"><span class="card-label">🏙 Cidade</span><strong>${escapeHTML(c.cidade)}</strong></div>` : ""}
+        ${c.bairro ? `<div class="dado"><span class="card-label">📍 Bairro</span><strong>${escapeHTML(c.bairro)}</strong></div>` : ""}
         ${c.dataNascimento ? `<div class="dado"><span class="card-label">🎂 Nascimento</span><strong>${escapeHTML(c.dataNascimento)}</strong></div>` : ""}
         ${c.renda ? `<div class="dado"><span class="card-label">💰 Renda</span><strong>${escapeHTML(c.renda)}</strong></div>` : ""}
         ${c.fgts ? `<div class="dado"><span class="card-label">🏦 FGTS</span><strong>${escapeHTML(c.fgts)}</strong></div>` : ""}
@@ -1295,7 +1600,7 @@ function renderizarContatos(){
         ${c.complemento ? `<div class="dado"><span class="card-label">🏘 Complemento</span><strong>${escapeHTML(c.complemento)}</strong></div>` : ""}
         ${c.cep ? `<div class="dado"><span class="card-label">📮 CEP</span><strong>${escapeHTML(c.cep)}</strong></div>` : ""}
         ${c.uf ? `<div class="dado"><span class="card-label">🗺 UF / Estado</span><strong>${escapeHTML(c.uf)}</strong></div>` : ""}
-        <div class="dado"><span class="card-label">🔥 Lead</span><strong>${escapeHTML(c.lead || "Aguardando")}</strong></div>
+        <div class="dado"><span class="card-label">🔥 Temperatura</span><strong class="${c.lead==="Quente"?"lead-quente":c.lead==="Frio"?"lead-frio":"lead-aguardando"}">${escapeHTML(c.lead || "Aguardando")}</strong></div>
       </div>
 
       ${c.observacoes ? `<div class="observacao-importada"><strong>📝 Informações importadas:</strong> ${escapeHTML(c.observacoes)}</div>` : ""}
@@ -1305,20 +1610,29 @@ function renderizarContatos(){
         <button class="btn-whats" ${c.numero?"":"disabled"} onclick="abrirWhats('${c.id}')">💬 WhatsApp</button>
         <button class="btn-email" ${emailValido(c.email)?"":"disabled"} onclick="abrirEmail('${c.id}')">✉️ E-mail</button>
         <button class="btn-acoes" onclick="copiarLead('${c.id}')">📋 Copiar lead</button>
-        <button class="btn-mapa" ${endereco?"":"disabled"} onclick="abrirMapa('${c.id}')">📍 Mapa</button>
+        <button class="btn-mapa" ${enderecoMapa?"":"disabled"} title="${enderecoMapa?"Abrir endereço no mapa":"Sem endereço completo para o mapa"}" onclick="abrirMapa('${c.id}')">📍 Mapa</button>
       </div>
       <div class="formulario">
-        <select id="status_${c.id}">
-          <option>Atendeu</option><option>Não Atendeu</option><option>Caixa Postal</option>
-          <option>Desligou</option><option>Sem Resposta</option><option>Interessado</option><option>Não Interessado</option>
-        </select>
-        <select id="lead_${c.id}">
-          <option ${c.lead==="Quente"?"selected":""}>Quente</option>
-          <option ${c.lead==="Frio"?"selected":""}>Frio</option>
-          <option ${c.lead==="Aguardando"?"selected":""}>Aguardando</option>
-        </select>
-        <textarea id="info_${c.id}" placeholder="Informações / observações">${escapeHTML(c.observacoes||"")}</textarea>
-        <input type="datetime-local" id="retorno_${c.id}" value="${escapeHTML(c.retorno||"")}" title="Agendar retorno">
+        <label class="campo-form">Resultado da ligação
+          <select id="status_${c.id}" aria-label="Resultado da ligação">
+            <option value="" selected>Selecione o resultado</option>
+            <option>Atendeu</option><option>Não Atendeu</option><option>Caixa Postal</option>
+            <option>Desligou</option><option>Sem Resposta</option><option>Interessado</option><option>Não Interessado</option>
+          </select>
+        </label>
+        <label class="campo-form">Temperatura
+          <select id="lead_${c.id}" aria-label="Temperatura do lead">
+            <option ${c.lead==="Quente"?"selected":""}>Quente</option>
+            <option ${c.lead==="Frio"?"selected":""}>Frio</option>
+            <option ${c.lead==="Aguardando"?"selected":""}>Aguardando</option>
+          </select>
+        </label>
+        <label class="campo-form">Observações
+          <textarea id="info_${c.id}" placeholder="Informações / observações" aria-label="Observações">${escapeHTML(c.observacoes||"")}</textarea>
+        </label>
+        <label class="campo-form">Agendar retorno
+          <input type="datetime-local" id="retorno_${c.id}" value="${escapeHTML(c.retorno||"")}" aria-label="Agendar retorno">
+        </label>
         <button class="btn-salvar" onclick="salvarEProximo('${c.id}')">💾 Salvar + Próximo</button>
       </div>`;
     lista.appendChild(card);
@@ -1382,7 +1696,12 @@ function salvarEProximo(id){
   const lead=document.getElementById(`lead_${id}`)?.value || "Aguardando";
   const info=document.getElementById(`info_${id}`)?.value || "";
   const retorno=document.getElementById(`retorno_${id}`)?.value || "";
-
+  if(!status){
+    toast("Escolha o resultado da ligação antes de salvar.");
+    document.getElementById(`status_${id}`)?.focus();
+    return;
+  }
+  registrarDesfazer("salvar contato");
   c.lead=lead; c.observacoes=info; c.retorno=retorno;
 
   contatosFeitos.push({
@@ -1416,6 +1735,7 @@ function pausarModoOperador(){
   document.getElementById("btnIniciar").disabled=false;
   document.getElementById("btnPausar").disabled=true;
   document.getElementById("modoStatus").textContent="Fila pausada. Todos os contatos voltaram a ficar visíveis.";
+  const posEl=document.getElementById("posicaoFila"); if(posEl) posEl.textContent="";
   renderizarContatos();
 }
 
@@ -1431,7 +1751,10 @@ function selecionarProximo(rolar=true){
   }
   contatoAtivoId=lista[0].id;
   const c=lista[0];
-  document.getElementById("modoStatus").textContent=`Próximo: ${c.nome || "Sem nome"} • ${c.numero || "sem telefone"}`;
+  const posicao=contatos.findIndex(x=>x.id===c.id)+1;
+  document.getElementById("modoStatus").textContent=`Próximo: ${c.nome || "Sem nome"} • ${c.numero?formatarTelefone(c.numero):"sem telefone"}`;
+  const posEl=document.getElementById("posicaoFila");
+  if(posEl) posEl.textContent=`Lead ${posicao} de ${contatos.length} na fila`;
   renderizarContatos();
   if(rolar){
     setTimeout(()=>document.querySelector(`[data-id="${contatoAtivoId}"]`)?.scrollIntoView({behavior:"smooth",block:"center"}),80);
@@ -1444,6 +1767,7 @@ function pularAtual(){
   }
   const idx=contatos.findIndex(c=>c.id===contatoAtivoId);
   if(idx>=0){
+    registrarDesfazer("pular contato");
     const [c]=contatos.splice(idx,1);
     contatos.push(c);
     salvarTudo();
@@ -1456,10 +1780,10 @@ function pularAtual(){
 function atualizarHistorico(){
   const tb=document.querySelector("#contatos-feitos tbody");
   tb.innerHTML="";
-  [...contatosFeitos].reverse().forEach(c=>{
+  [...contatosFeitos].reverse().slice(0,200).forEach(c=>{
     const tr=document.createElement("tr");
     tr.innerHTML=`
-      <td>${escapeHTML(c.nome)}</td><td>${escapeHTML(c.numero)}</td><td>${escapeHTML(c.email||"")}</td>
+      <td>${escapeHTML(c.nome)}</td><td>${escapeHTML(formatarTelefone(c.numero))}</td><td>${escapeHTML(c.email||"")}</td>
       <td>${escapeHTML(c.status)}</td><td>${escapeHTML(c.info)}</td><td>${escapeHTML(c.lead)}</td>
       <td>${escapeHTML(c.local||"")}</td><td>${escapeHTML(c.dataHora)}</td>
       <td>${c.retorno?escapeHTML(new Date(c.retorno).toLocaleString("pt-BR")):""}</td>`;
@@ -1494,6 +1818,55 @@ function atualizarTudo(){
   atualizarContadores();
 }
 
+function baixarArquivo(nome,conteudo,tipo){
+  const blob=new Blob([conteudo],{type:tipo});
+  const a=document.createElement("a");
+  a.href=URL.createObjectURL(blob); a.download=nome; a.click();
+  setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+}
+function exportarBackup(silencioso){
+  const agora=new Date();
+  const carimbo=`${agora.getFullYear()}-${String(agora.getMonth()+1).padStart(2,"0")}-${String(agora.getDate()).padStart(2,"0")}_${String(agora.getHours()).padStart(2,"0")}${String(agora.getMinutes()).padStart(2,"0")}`;
+  const pacote={
+    app:"WM Discador Pro", versao:8, exportadoEm:agora.toISOString(),
+    contatos, contatosFeitos, config:configWM
+  };
+  baixarArquivo(`wm_backup_${carimbo}.json`, JSON.stringify(pacote,null,2), "application/json;charset=utf-8");
+  configWM.ultimoBackup=agora.toISOString();
+  salvarConfig();
+  if(!silencioso) toast(`Backup exportado: ${contatos.length} na fila, ${contatosFeitos.length} no histórico.`);
+}
+async function restaurarBackup(e){
+  const f=e.target.files[0];
+  e.target.value="";
+  if(!f) return;
+  try{
+    const pacote=JSON.parse(await f.text());
+    const novosContatos=Array.isArray(pacote.contatos)?pacote.contatos:null;
+    const novoHistorico=Array.isArray(pacote.contatosFeitos)?pacote.contatosFeitos:null;
+    if(!novosContatos || !novoHistorico) throw new Error("estrutura");
+    const ok=confirm(`Restaurar este backup?\n\nBackup: ${novosContatos.length} na fila, ${novoHistorico.length} no histórico${pacote.exportadoEm?"\nExportado em: "+new Date(pacote.exportadoEm).toLocaleString("pt-BR"):""}\n\nIsso substitui a base atual (${contatos.length} na fila, ${contatosFeitos.length} no histórico). Um backup da base atual será baixado antes, e dá para desfazer.`);
+    if(!ok) return;
+    exportarBackup(true);
+    registrarDesfazer("restaurar backup");
+    contatos=novosContatos.map(normalizarContato);
+    contatosFeitos=novoHistorico;
+    if(pacote.config && typeof pacote.config==="object") configWM=Object.assign({},pacote.config,{ultimoBackup:configWM.ultimoBackup});
+    contatoAtivoId=null; modoOperador=false;
+    document.body.classList.remove("operador-ativo");
+    document.getElementById("btnIniciar").disabled=false;
+    document.getElementById("btnPausar").disabled=true;
+    limiteRender=30;
+    salvarTudo(); salvarConfig(); atualizarTudo();
+    toast(`Backup restaurado: ${contatos.length} na fila, ${contatosFeitos.length} no histórico.`);
+  }catch(err){
+    console.error(err);
+    alert("Arquivo de backup inválido. Use um JSON exportado pelo botão Exportar backup.");
+  }
+}
+function abrirAjuda(){ document.getElementById("ajudaModal").style.display="flex"; }
+function fecharAjuda(){ document.getElementById("ajudaModal").style.display="none"; }
+
 function exportarCSV(){
   const headers=["Nome","Numero","TelefoneAlternativo","Email","EstadoCivil","Origem","Status","Informacoes","Lead","Local","DataHora","Retorno"];
   const esc=v=>`"${String(v??"").replace(/"/g,'""')}"`;
@@ -1517,15 +1890,21 @@ function limparFiltros(){
   document.getElementById("filtroBairro").value="";
   document.getElementById("filtroRua").value="";
   document.getElementById("filtroEmpresa").value="";
+  limiteRender=30;
   renderizarContatos();
 }
 
 function resetGeral(){
-  if(!confirm("Apagar toda a fila e o histórico deste navegador?")) return;
+  if(!confirm(`Apagar toda a fila (${contatos.length}) e o histórico (${contatosFeitos.length}) deste navegador?
+
+Um backup será baixado antes. Dá para desfazer nesta sessão.`)) return;
+  const digitado=prompt('Para confirmar, digite APAGAR:');
+  if(digitado!=="APAGAR"){ toast("Reset cancelado."); return; }
+  exportarBackup(true);
+  registrarDesfazer("reset geral");
   contatos=[]; contatosFeitos=[]; contatoAtivoId=null; modoOperador=false;
   document.body.classList.remove("operador-ativo");
-  localStorage.removeItem(STORAGE_CONTATOS);
-  localStorage.removeItem(STORAGE_HIST);
+  salvarTudo();
   atualizarTudo();
   document.getElementById("modoStatus").textContent="Pronto para iniciar a fila de ligações.";
   document.getElementById("btnIniciar").disabled=false;
@@ -1535,11 +1914,24 @@ function resetGeral(){
 // Atalhos: L ligar, W WhatsApp, E email, S salvar+próximo, N pular
 document.addEventListener("keydown",e=>{
   const tag=document.activeElement?.tagName;
-  if(["INPUT","TEXTAREA","SELECT"].includes(tag)) return;
+  const digitando=["INPUT","TEXTAREA","SELECT"].includes(tag) || document.activeElement?.isContentEditable;
+  if((e.ctrlKey||e.metaKey) && e.key.toLowerCase()==="z"){ e.preventDefault(); desfazer(); return; }
+  if(e.key==="Escape"){
+    if(document.getElementById("ajudaModal").style.display==="flex"){ fecharAjuda(); return; }
+    if(modoOperador && !digitando){ pausarModoOperador(); return; }
+    return;
+  }
+  if(digitando) return;
+  if(e.key==="?"){ abrirAjuda(); return; }
+  if(e.key==="/"){
+    e.preventDefault();
+    document.getElementById("painelSuperior").classList.add("aberto");
+    document.getElementById("filtroBusca").focus();
+    return;
+  }
   let id=contatoAtivoId || contatosFiltrados()[0]?.id;
   if(!id) return;
   const k=e.key.toLowerCase();
-  if(k==="escape" && modoOperador){ pausarModoOperador(); return; }
   if(k==="l") ligarContato(id);
   else if(k==="w") abrirWhats(id);
   else if(k==="e") abrirEmail(id);
@@ -1557,7 +1949,7 @@ document.addEventListener("keydown",e=>{
   function definirPainel(aberto){
     painel.classList.toggle("aberto", aberto);
     handle.setAttribute("aria-expanded", aberto ? "true" : "false");
-    handle.childNodes[0].nodeValue = aberto ? "⚙ PAINEL • CLIQUE PARA FECHAR " : "⚙ PAINEL • CLIQUE PARA ABRIR ";
+    handle.childNodes[0].nodeValue = aberto ? "⚙ OCULTAR IMPORTAÇÃO E FILTROS " : "⚙ MOSTRAR IMPORTAÇÃO E FILTROS ";
   }
 
   function alternarPainel(){
@@ -1573,6 +1965,8 @@ document.addEventListener("keydown",e=>{
   });
 })();
 
+atualizarUltimoBackup();
+atualizarBotaoDesfazer();
 atualizarTudo();
 </script>
 </body>

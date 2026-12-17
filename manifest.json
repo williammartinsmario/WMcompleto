@@ -1,1 +1,8 @@
-{"name": "Wm Assessoria Discador", "short_name": "Discador WM", "start_url": "index.html"}
+{
+  "name": "WM Discador Pro V8",
+  "short_name": "Discador WM",
+  "start_url": "index.html",
+  "display": "standalone",
+  "theme_color": "#003366",
+  "background_color": "#f4f6f9"
+}
