@@ -2023,8 +2023,8 @@ const sb=window.supabase.createClient(SB_URL,SB_KEY);
 let sbUser=null, sbTimer=null;
 function sbLinha(c,fila){return{id:String(c.id),nome:c.nome||"",numero:c.numero||"",email:c.email||"",cidade:c.cidade||"",bairro:c.bairro||"",origem:c.origem||"",empreendimento:c.empreendimento||"",renda:c.renda||"",fgts:c.fgts||"",entrada:c.entrada||"",status:c.status||"",observacoes:c.observacoes||"",fila,atualizado_em:new Date().toISOString(),dados:c};}
 async function sbEnviar(){ if(!sbUser) return;
-  const linhas=[...contatos.map(c=>sbLinha(c,true)),...contatosFeitos.map(c=>sbLinha(c,false))];
-  for(let i=0;i<linhas.length;i+=200){ const {error}=await sb.from("leads").upsert(linhas.slice(i,i+200)); if(error){console.warn(error);return;} }
+  const _vistos=new Set(); const linhas=[...contatos.map(c=>sbLinha(c,true)),...contatosFeitos.map(c=>sbLinha(c,false))].filter(l=>{if(_vistos.has(l.id))return false;_vistos.add(l.id);return true;});
+  for(let i=0;i<linhas.length;i+=200){ const {error}=await sb.from("leads").upsert(linhas.slice(i,i+200)); if(error){toast("Erro ao subir pro banco: "+error.message);return;} }
 }
 async function sbBaixar(){ const {data,error}=await sb.from("leads").select("*"); if(error||!data||!data.length) return false;
   contatos=data.filter(r=>r.fila).map(r=>normalizarContato(r.dados||r));
