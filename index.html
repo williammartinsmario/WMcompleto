@@ -2037,13 +2037,28 @@ const _salvarOriginal=salvarTudo;
 salvarTudo=function(){ _salvarOriginal(); clearTimeout(sbTimer); sbTimer=setTimeout(sbEnviar,1500); };
 function sbBotao(){ const b=document.createElement("button"); b.className="btn-acoes"; b.id="btnBanco";
   b.textContent=sbUser?"☁️ Banco conectado":"🔐 Entrar no banco";
-  b.onclick=async()=>{ if(sbUser){ if(confirm("Sair do banco?")){ await sb.auth.signOut(); location.reload(); } return; }
-    const email=prompt("E-mail do banco WM Leads:"); if(!email) return;
-    const senha=prompt("Senha:"); if(!senha) return;
-    let {error}=await sb.auth.signInWithPassword({email,password:senha});
-    if(error){ const r=await sb.auth.signUp({email,password:senha}); error=r.error;
-      if(!error) alert("Conta criada. Se pedir confirmação, confirme no e-mail e entre de novo."); }
-    if(error) alert("Não entrou: "+error.message); else location.reload();
+  b.onclick=()=>{ if(sbUser){ if(confirm("Sair do banco?")) sb.auth.signOut().then(()=>location.reload()); return; }
+    let m=document.getElementById("loginBanco");
+    if(!m){ m=document.createElement("div"); m.id="loginBanco";
+      m.style.cssText="position:fixed;inset:0;background:rgba(7,29,51,.75);display:flex;align-items:center;justify-content:center;z-index:999;padding:18px";
+      m.innerHTML=`<div style="background:#fff;border-radius:18px;padding:26px;max-width:380px;width:100%">
+        <h2 style="margin:0 0 6px;color:#0b2a4a">Entrar no banco</h2>
+        <p style="margin:0 0 16px;color:#5b6f82">Primeira vez? Digite e-mail e uma senha nova que a conta é criada.</p>
+        <input id="lbEmail" type="email" placeholder="Seu e-mail" style="width:100%;margin-bottom:11px">
+        <input id="lbSenha" type="password" placeholder="Sua senha" style="width:100%;margin-bottom:14px">
+        <button id="lbEntrar" class="btn-primary" style="width:100%">Entrar</button>
+        <button id="lbFechar" class="btn-pular" style="width:100%;margin-top:9px">Fechar</button>
+        <p id="lbErro" style="color:#b02a37;margin:12px 0 0"></p></div>`;
+      document.body.appendChild(m);
+      m.querySelector("#lbFechar").onclick=()=>m.remove();
+      m.querySelector("#lbEntrar").onclick=async()=>{
+        const email=m.querySelector("#lbEmail").value.trim(), senha=m.querySelector("#lbSenha").value;
+        const erro=m.querySelector("#lbErro"); erro.textContent="Entrando...";
+        let {error}=await sb.auth.signInWithPassword({email,password:senha});
+        if(error){ const r=await sb.auth.signUp({email,password:senha}); error=r.error; }
+        if(error) erro.textContent="Não entrou: "+error.message; else location.reload();
+      };
+    }
   };
   document.querySelector(".header-actions")?.prepend(b);
 }
