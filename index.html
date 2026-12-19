@@ -1644,6 +1644,7 @@ function renderizarContatos(){
         ${c.fgts ? `<div class="dado"><span class="card-label">🏦 FGTS</span><strong>${escapeHTML(c.fgts)}</strong></div>` : ""}
         ${c.entrada ? `<div class="dado"><span class="card-label">💵 Entrada</span><strong>${escapeHTML(c.entrada)}</strong></div>` : ""}
         ${c.regiao ? `<div class="dado"><span class="card-label">📍 Região</span><strong>${escapeHTML(c.regiao)}</strong></div>` : ""}
+        ${c.comporRenda ? `<div class="dado"><span class="card-label">👥 Compor renda</span><strong>${escapeHTML(c.comporRenda)}${c.outraRenda?" + "+escapeHTML(c.outraRenda):""}</strong></div>` : ""}
         ${c.empreendimento ? `<div class="dado"><span class="card-label">🏢 Empreendimento</span><strong>${escapeHTML(c.empreendimento)}</strong></div>` : ""}
         ${c.bloco ? `<div class="dado"><span class="card-label">🏢 Bloco</span><strong>${escapeHTML(c.bloco)}</strong></div>` : ""}
         ${c.apartamento ? `<div class="dado"><span class="card-label">🚪 Apartamento</span><strong>${escapeHTML(c.apartamento)}</strong></div>` : ""}
@@ -1657,6 +1658,7 @@ function renderizarContatos(){
         <div class="dado"><span class="card-label">🔥 Temperatura</span><strong class="${c.lead==="Quente"?"lead-quente":c.lead==="Frio"?"lead-frio":"lead-aguardando"}">${escapeHTML(c.lead || "Aguardando")}</strong></div>
       </div>
 
+      ${Array.isArray(c.historicoSF)&&c.historicoSF.length ? `<details class="observacao-importada"><summary><strong>🗂 Histórico Salesforce (${c.historicoSF.length})</strong></summary>${c.historicoSF.map(h=>`<div>${escapeHTML(h.data||"")} ${escapeHTML(h.tipo||"")} — ${escapeHTML(h.descricao||"")}</div>`).join("")}</details>` : ""}
       ${c.observacoes ? `<div class="observacao-importada"><strong>📝 Informações importadas:</strong> ${escapeHTML(c.observacoes)}</div>` : ""}
       ${endereco?`<div class="endereco">📌 Endereço completo: ${escapeHTML(endereco)}</div>`:""}
       <div class="acoes">
@@ -1896,6 +1898,22 @@ async function restaurarBackup(e){
   if(!f) return;
   try{
     const pacote=JSON.parse(await f.text());
+    if(pacote.tipo==="atualizacao-releitura" && Array.isArray(pacote.atualizacoes)){
+      const ok=confirm(`Atualizar dados de ${pacote.atualizacoes.length} leads?\n\nIsso só completa renda, FGTS, entrada, empreendimento, região, compor renda e histórico. Não apaga lead nem muda a fila.`);
+      if(!ok) return;
+      registrarDesfazer("atualizar dados Salesforce");
+      const todos=[...contatos,...contatosFeitos]; let n=0;
+      const tel=v=>{let x=String(v||"").replace(/\D/g,""); if(x.startsWith("55")&&x.length>11)x=x.slice(2); return x;};
+      pacote.atualizacoes.forEach(a=>{
+        const alvo=todos.find(c=>(a.salesforce_id && (c.salesforce_id===a.salesforce_id || c.id==="sf-"+a.salesforce_id)) || (a.numero && tel(c.numero)===tel(a.numero)));
+        if(!alvo) return;
+        ["renda","fgts","entrada","empreendimento","regiao","comporRenda","outraRenda","estadoCivil","historicoSF","salesforce_id"].forEach(k=>{ if(a[k]!==undefined && a[k]!=="" && !(Array.isArray(a[k])&&!a[k].length)) alvo[k]=a[k]; });
+        n++;
+      });
+      salvarTudo(); atualizarTudo();
+      toast(`Dados atualizados em ${n} leads. Subindo pro banco...`);
+      return;
+    }
     const novosContatos=Array.isArray(pacote.contatos)?pacote.contatos:null;
     const novoHistorico=Array.isArray(pacote.contatosFeitos)?pacote.contatosFeitos:null;
     if(!novosContatos || !novoHistorico) throw new Error("estrutura");
